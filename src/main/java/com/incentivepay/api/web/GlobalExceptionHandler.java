@@ -1,5 +1,7 @@
 package com.incentivepay.api.web;
 
+import com.incentivepay.api.registration.PendingRegistrationNotFoundException;
+import com.incentivepay.api.registration.UsernameOrEmailTakenException;
 import com.incentivepay.api.rules.RuleCalculationException;
 import com.incentivepay.api.service.DisbursementNotFoundException;
 import com.incentivepay.api.service.IllegalStateTransitionException;
@@ -17,13 +19,14 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler({DisbursementNotFoundException.class, ParticipantNotFoundException.class, IncentiveRuleNotFoundException.class})
+    @ExceptionHandler({DisbursementNotFoundException.class, ParticipantNotFoundException.class,
+            IncentiveRuleNotFoundException.class, PendingRegistrationNotFoundException.class})
     public ResponseEntity<Object> handleNotFound(RuntimeException e) {
         return body(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
-    @ExceptionHandler(IllegalStateTransitionException.class)
-    public ResponseEntity<Object> handleIllegalTransition(RuntimeException e) {
+    @ExceptionHandler({IllegalStateTransitionException.class, UsernameOrEmailTakenException.class})
+    public ResponseEntity<Object> handleConflict(RuntimeException e) {
         return body(HttpStatus.CONFLICT, e.getMessage());
     }
 

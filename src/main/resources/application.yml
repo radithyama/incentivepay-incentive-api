@@ -55,6 +55,13 @@ incentivepay:
     auto-approve-threshold: ${AUTO_APPROVE_THRESHOLD:500.00}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  keycloak-admin:
+    # Internal Docker network address, same reasoning as jwk-set-uri above -
+    # server-to-server, never the public domain.
+    base-url: ${KEYCLOAK_ADMIN_BASE_URL:http://localhost:8081}
+    realm: incentivepay
+    client-id: incentivepay-admin-service
+    client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:}
 
 management:
   endpoints:
