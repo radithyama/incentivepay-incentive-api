@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: incentive-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/incentive_api}
+    username: ${DB_USER:incentive_api}
+    password: ${DB_PASSWORD:incentive_api}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  batch:
+    job:
+      enabled: false
+    jdbc:
+      initialize-schema: always
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+    consumer:
+      group-id: incentive-api
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # jwk-set-uri (not issuer-uri) on purpose: in docker-compose this service reaches
+          # Keycloak at http://keycloak:8080, but tokens carry iss=http://localhost:8081
+          # (KC_HOSTNAME, so the browser's redirect/discovery URLs stay host-reachable).
+          # issuer-uri would require those two to match; jwk-set-uri only needs a reachable
+          # key-fetch endpoint and skips iss validation. See README "Keycloak setup".
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:http://localhost:8081/realms/incentivepay/protocol/openid-connect/certs}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+incentivepay:
+  hmac:
+    # Shared secret used to verify X-Signature on mutating requests. Override via env in every real deployment.
+    secret: ${HMAC_SECRET:dev-only-shared-secret-change-me}
+    max-clock-skew-seconds: 300
+  approval:
+    auto-approve-threshold: ${AUTO_APPROVE_THRESHOLD:500.00}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.incentivepay: INFO
