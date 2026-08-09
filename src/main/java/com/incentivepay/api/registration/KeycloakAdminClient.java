@@ -63,8 +63,11 @@ public class KeycloakAdminClient {
 
     @SuppressWarnings("unchecked")
     public List<Map<String, Object>> listPendingUsers() {
+        // briefRepresentation=false: the list endpoint omits "attributes" (where
+        // requestedRole lives) by default - without this every pending user
+        // looks like it requested nothing.
         List<Map<String, Object>> users = restClient.get()
-                .uri("/admin/realms/{realm}/users?enabled=false&max=200", properties.getRealm())
+                .uri("/admin/realms/{realm}/users?enabled=false&max=200&briefRepresentation=false", properties.getRealm())
                 .header("Authorization", bearer())
                 .retrieve()
                 .body(List.class);
