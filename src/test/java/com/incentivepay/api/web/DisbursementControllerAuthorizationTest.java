@@ -8,6 +8,7 @@ import com.incentivepay.api.domain.IncentiveRule;
 import com.incentivepay.api.domain.Participant;
 import com.incentivepay.api.domain.ParticipantType;
 import com.incentivepay.api.repository.DisbursementRepository;
+import com.incentivepay.api.security.CorsProperties;
 import com.incentivepay.api.security.HmacProperties;
 import com.incentivepay.api.security.SecurityConfig;
 import com.incentivepay.api.service.DisbursementProcessingService;
@@ -48,7 +49,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  */
 @WebMvcTest(controllers = DisbursementController.class)
 @Import({SecurityConfig.class, GlobalExceptionHandler.class})
-@EnableConfigurationProperties(HmacProperties.class)
+@EnableConfigurationProperties({HmacProperties.class, CorsProperties.class})
 @TestPropertySource(properties = {
         "incentivepay.hmac.secret=test-shared-secret",
         "incentivepay.hmac.max-clock-skew-seconds=300"
