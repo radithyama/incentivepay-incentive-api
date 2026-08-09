@@ -63,7 +63,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/auth/register").permitAll()
-                        .requestMatchers("/v1/admin/**").hasRole(Roles.INCENTIVE_ADMIN)
+                        .requestMatchers("/v1/admin/**").hasRole(Roles.USER_ADMIN)
                         .requestMatchers(org.springframework.http.HttpMethod.POST, "/v1/rules/**").hasRole(Roles.INCENTIVE_ADMIN)
                         .requestMatchers(org.springframework.http.HttpMethod.PUT, "/v1/rules/**").hasRole(Roles.INCENTIVE_ADMIN)
                         .requestMatchers("/v1/rules/**").hasAnyRole(Roles.INCENTIVE_ADMIN, Roles.VIEWER, Roles.APPROVER, Roles.FINANCE_OPS)

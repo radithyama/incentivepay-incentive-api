@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 /**
  * Keycloak puts realm roles under the "realm_access.roles" claim, not the
  * "scope" claim Spring Security's default JWT converter expects. This maps
- * incentive-admin/approver/finance-ops/viewer into ROLE_-prefixed authorities
+ * realm roles (see {@link Roles}) into ROLE_-prefixed authorities
  * so {@code hasRole(...)} works normally.
  */
 public class KeycloakRealmRoleConverter implements Converter<Jwt, Collection<GrantedAuthority>> {

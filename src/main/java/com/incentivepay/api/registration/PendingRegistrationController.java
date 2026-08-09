@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** incentive-admin only - see SecurityConfig. */
+/** user-admin only - see SecurityConfig. */
 @RestController
 @RequestMapping("/v1/admin/pending-registrations")
 public class PendingRegistrationController {
