@@ -8,16 +8,34 @@ import com.incentivepay.api.service.IllegalStateTransitionException;
 import com.incentivepay.api.service.IncentiveRuleNotFoundException;
 import com.incentivepay.api.service.ParticipantNotFoundException;
 import com.incentivepay.api.service.RuleNotApplicableException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.client.RestClientResponseException;
 
 import java.time.Instant;
 import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /**
+     * An unexpected (non-2xx, not otherwise handled) response from Keycloak's
+     * Admin API - e.g. the service account's role mapping being missing or
+     * revoked. Without this, RestClient's exception fell through to Spring
+     * Security's OAuth2 entry point and came back as a misleading 401 on an
+     * endpoint that has nothing to do with the caller's own auth.
+     */
+    @ExceptionHandler(RestClientResponseException.class)
+    public ResponseEntity<Object> handleUpstreamFailure(RestClientResponseException e) {
+        log.error("Unexpected response from an upstream service: {} {}", e.getStatusCode(), e.getResponseBodyAsString());
+        return body(HttpStatus.BAD_GATEWAY, "An upstream service (Keycloak) rejected this request unexpectedly.");
+    }
 
     @ExceptionHandler({DisbursementNotFoundException.class, ParticipantNotFoundException.class,
             IncentiveRuleNotFoundException.class, PendingRegistrationNotFoundException.class})
